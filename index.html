@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Birthday Mini Site</title>
+
+    <!-- Optional font (if you want): -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #fff;
+            --panel: rgba(255, 240, 246, .65);
+            --panel2: rgba(255, 240, 246, .35);
+            --stroke: rgba(205, 79, 129, .65);
+            --text: #2b2b2b;
+            --muted: rgba(43, 43, 43, .65);
+            --border: rgba(205, 79, 129, .18);
+            --shadow: 0 14px 40px rgba(205, 79, 129, .08);
+            --radius: 18px;
+            --radius-sm: 14px;
+            --thin: 1px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Tajawal", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            background:
+                radial-gradient(900px 450px at 50% 20%, rgba(255, 214, 231, .35), transparent 60%),
+                radial-gradient(900px 450px at 50% 85%, rgba(255, 214, 231, .25), transparent 60%),
+                var(--bg);
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        .app {
+            height: 100%;
+            width: 100%;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+        }
+
+        /* Stage keeps everything centered and consistent */
+        .stage {
+            width: min(720px, 100%);
+            min-height: min(680px, 86vh);
+border: 5px solid rgba(205, 79, 129, 0.35);            background: linear-gradient(180deg, rgba(255, 255, 255, .75), rgba(255, 240, 246, .32));
+            border-radius: calc(var(--radius) + 8px);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: auto;
+        }
+
+        .page {
+            position: absolute;
+            inset: 0;
+            padding: clamp(18px, 4vw, 34px);
+            display: grid;
+            place-items: center;
+            opacity: 0;
+            transform: translateY(12px) scale(.99);
+            pointer-events: none;
+            transition: opacity .5s ease, transform .5s ease;
+        }
+
+        .page.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        .stack {
+            width: 100%;
+            max-width: 520px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            text-align: center;
+        }
+
+        .title {
+            font-size: clamp(22px, 4vw, 30px);
+            font-weight: 500;
+            letter-spacing: .2px;
+            margin: 0;
+        }
+
+        .subtitle {
+            margin: 0;
+            font-size: clamp(16px, 3.2vw, 18px);
+            color: var(--muted);
+            font-weight: 400;
+        }
+
+        .card {
+            width: min(520px, 100%);
+            background: linear-gradient(180deg, rgba(255, 255, 255, .8), rgba(255, 240, 246, .55));
+            border: var(--thin) solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 18px;
+            box-shadow: 0 10px 26px rgba(205, 79, 129, .07);
+        }
+
+        .row {
+            width: 100%;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            appearance: none;
+            border: var(--thin) solid rgba(205, 79, 129, .22);
+            background: linear-gradient(180deg, rgba(255, 220, 235, .95), rgba(255, 196, 223, .72));
+            color: rgba(78, 18, 44, .92);
+            border-radius: 999px;
+            padding: 11px 18px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+            box-shadow: 0 10px 22px rgba(205, 79, 129, .08);
+            outline: none;
+            user-select: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            filter: saturate(1.03);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+            filter: saturate(.98);
+        }
+
+        .btn.ghost {
+            background: rgba(255, 255, 255, .55);
+            border: var(--thin) solid rgba(205, 79, 129, .20);
+            box-shadow: none;
+            color: rgba(78, 18, 44, .85);
+        }
+
+        .input {
+            width: min(280px, 80%);
+            border: var(--thin) solid rgba(205, 79, 129, .22);
+            background: rgba(255, 255, 255, .65);
+            border-radius: 999px;
+            padding: 12px 16px;
+            font-size: 16px;
+            outline: none;
+            transition: box-shadow .15s ease, border-color .15s ease;
+            text-align: center;
+        }
+
+        .input:focus {
+            border-color: rgba(205, 79, 129, .35);
+            box-shadow: 0 0 0 6px rgba(255, 196, 223, .25);
+        }
+
+        .hint {
+            font-size: 14px;
+            color: rgba(78, 18, 44, .75);
+            min-height: 20px;
+            margin-top: 4px;
+        }
+
+        /* Media placeholders */
+        .media {
+            width: min(520px, 92%);
+            border-radius: calc(var(--radius) + 10px);
+            border: var(--thin) solid var(--border);
+            background:
+                radial-gradient(280px 160px at 50% 35%, rgba(255, 214, 231, .55), transparent 60%),
+                rgba(255, 255, 255, .75);
+            display: grid;
+            place-items: center;
+            overflow: visible;
+            box-shadow: 0 10px 26px rgba(205, 79, 129, .07);
+        }
+
+        .media img,
+        .media video {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .media .ph {
+            padding: 18px;
+            color: rgba(78, 18, 44, .70);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Landing heart */
+        .heart-wrap {
+            width: min(420px, 92%);
+            aspect-ratio: 1/1;
+            display: grid;
+            place-items: center;
+            position: relative;
+        }
+
+        svg.heart {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            filter: drop-shadow(0 14px 28px rgba(205, 79, 129, .08));
+        }
+
+        .heart-path {
+            fill: none;
+            stroke: url(#pinkGrad);
+            stroke-width: 2.4;
+            /* super thin but visible */
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 1;
+            stroke-dashoffset: 1;
+            opacity: .95;
+        }
+
+        /* Spiral follower */
+        .follower {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(205, 79, 129, .35);
+            box-shadow: 0 0 0 6px rgba(255, 196, 223, .20);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity .4s ease;
+        }
+
+        .follower::after {
+            content: "";
+            position: absolute;
+            inset: -10px;
+            border-radius: 999px;
+            border: 1px solid rgba(205, 79, 129, .22);
+            transform: rotate(0deg);
+            animation: spin 1.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .landing-btn {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            pointer-events: none;
+        }
+
+        .landing-btn .btn {
+            pointer-events: auto;
+            padding: 12px 20px;
+            font-size: 16px;
+        }
+
+        /* Top-center title for page 2+ */
+        .top-title {
+            position: absolute;
+            top: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 48px);
+            text-align: center;
+            font-size: clamp(20px, 3.8vw, 28px);
+            font-weight: 500;
+            color: rgba(43, 43, 43, .92);
+        }
+
+        /* Cute counter (optional visible) */
+        .counter {
+            font-size: 14px;
+            color: rgba(78, 18, 44, .72);
+            background: rgba(255, 255, 255, .55);
+            border: var(--thin) solid rgba(205, 79, 129, .18);
+            border-radius: 999px;
+            padding: 6px 10px;
+            display: inline-flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        /* Small fade/scale helpers */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Mobile tighten */
+        @media (max-width: 420px) {
+            .btn {
+                font-size: 15px;
+                padding: 10px 16px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+        }
+
+        .media img {
+            object-fit: contain !important;
+            height: auto !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <main class="stage" aria-live="polite">
+
+            <!-- PAGE 1 -->
+            <section class="page active" data-page="1">
+                <div class="stack">
+                    <div class="heart-wrap" id="heartWrap">
+                        <svg class="heart" viewBox="0 0 300 300" aria-label="Heart drawing">
+                            <defs>
+                                <linearGradient id="pinkGrad" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="rgba(255, 171, 206, .95)" />
+                                    <stop offset="55%" stop-color="rgba(205, 79, 129, .85)" />
+                                    <stop offset="100%" stop-color="rgba(255, 200, 226, .95)" />
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Smooth heart path -->
+                            <path id="heartPath" class="heart-path" d="M150 255
+                   C 65 200, 40 145, 60 105
+                   C 82 65, 125 70, 150 105
+                   C 175 70, 218 65, 240 105
+                   C 260 145, 235 200, 150 255" />
+                        </svg>
+
+
+                        <div class="landing-btn">
+                            <button class="btn" id="btnCelebrate">يلا نحتفل</button>
+                        </div>
+                    </div>
+
+                    <p class="subtitle"> </p>
+                </div>
+            </section>
+
+            <!-- PAGE 2 -->
+            <section class="page" data-page="2">
+                <div class="top-title">عيد ميلاد يويو 🎉</div>
+
+                <div class="stack">
+                    <div class="card">
+                        <p class="title" style="margin:0 0 8px 0; font-size:20px;">قديش صار عمرك يا كتكوت؟</p>
+                        <input class="input" id="ageInput" />
+                        <div class="hint" id="ageHint"></div>
+
+                        <div id="moodBlock" class="hidden" style="margin-top:14px;">
+                            <p class="title" style="margin: 0 0 10px 0; font-size:18px;">هل انت رايق و مبسوط بعيد
+                                ميلادك؟</p>
+                            <div class="row">
+                                <button class="btn" id="btnYes">اي</button>
+                                <button class="btn ghost" id="btnNo">نو</button>
+                            </div>
+                            <div class="hint" id="moodHint" style="margin-top:10px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 3 -->
+            <section class="page" data-page="3">
+                <div class="stack">
+                    <div class="media">
+                        <!-- Put your image here -->
+                        <img id="imgP3" src="yoyo1.JPEG" alt="صورة الصفحة الثالثة" style="display:none;" />
+                        <div class="ph" id="phP3">حطي هون صورة الصفحة الثالثة لاحقًا<br><span
+                                style="opacity:.7;">(img#imgP3)</span></div>
+                    </div>
+
+                    <div class="card">
+                        <p class="subtitle" style="margin:0;">
+                         سيد يحيى
+كل عام وانت بخير يارب و ان شاء الله بشوفك افضل مبرمج بالتاريخ و بكون بيناتنا بزنس 
+ان شاء الله سنينك كلها حلوة و عيد سعيد 🩷
+                        </p>
+                    </div>
+
+                    <button class="btn" id="btnCakeGo">يلا ناكل الكيك</button>
+                </div>
+            </section>
+
+            <!-- PAGE 4 (CANDLE) -->
+            <section class="page" data-page="4">
+                <div class="stack">
+                    <div class="media">
+                        <!-- Candle ON image -->
+                        <img id="candleOn" src="c1.jpeg" alt="كيكة مع شمعة شغالة" style="display:none;" />
+                        <!-- Candle OFF image -->
+                        <img id="candleOff" src="c2.jpeg" alt="كيكة مع شمعة مطفية" style="display:none;" />
+                        <div class="ph" id="phP4">
+                            حطي هون صور الكيكة والشمعة لاحقًا<br>
+                            <span style="opacity:.7;">(img#candleOn + img#candleOff)</span>
+                        </div>
+                    </div>
+
+                    <div class="row" style="gap:12px;">
+                        <button class="btn" id="btnBlow">اضغط لتطفي الشمعة</button>
+                        <span class="counter" id="blowCounter" aria-label="عداد الضغطات">
+                            <span>💨</span>
+                            <span id="blowCountText">0 / 50</span>
+                        </span>
+                    </div>
+
+                    <button class="btn hidden" id="btnCut">قطع الكيك و عطيني قطعة</button>
+                </div>
+            </section>
+
+            <!-- PAGE 5 -->
+            <section class="page" data-page="5">
+                <div class="stack">
+                    <div class="media">
+                        <img id="imgP5" src="pizza.jpeg" alt="صورة قطعتين كيك" style="display:none;" />
+                        <div class="ph" id="phP5">حطي هون صورة قطعتين كيك لاحقًا<br><span
+                                style="opacity:.7;">(img#imgP5)</span></div>
+                    </div>
+
+                    <button class="btn" id="btnHappy">صحتين و هابي بيرثداي</button>
+                </div>
+            </section>
+
+            <!-- PAGE 6 -->
+            <section class="page" data-page="6">
+                <div class="stack">
+                    <div class="media">
+                        <img id="imgP6" src="yoyo2.JPEG" alt="صورة الصفحة السادسة" style="display:none;" />
+                        <div class="ph" id="phP6">حطي هون صورة الصفحة السادسة لاحقًا<br><span
+                                style="opacity:.7;">(img#imgP6)</span></div>
+                    </div>
+
+                    <button class="btn" id="btnLast">خلص اخر اخر شي</button>
+                </div>
+            </section>
+
+            <!-- PAGE 7 (FINAL VIDEO) -->
+            <section class="page" data-page="7">
+                <div class="stack">
+                    <div class="media" style="aspect-ratio:16/9;">
+                        <video id="finalVideo" src="las.MP4" controls playsinline></video>
+                        <div class="ph" id="phP7">
+                            حطي هون الفيديو الأخير لاحقًا<br>
+                            <span style="opacity:.7;">(video#finalVideo)</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // ---------- Page Navigation ----------
+        const pages = [...document.querySelectorAll(".page")];
+        const gotoPage = (n) => {
+            pages.forEach(p => p.classList.toggle("active", Number(p.dataset.page) === n));
+        };
+
+        // ---------- Landing Heart Draw + Spiral Follower ----------
+        const heartPath = document.getElementById("heartPath");
+        const follower = document.getElementById("follower");
+        const heartWrap = document.getElementById("heartWrap");
+
+        function setupHeartAnimation() {
+            const length = heartPath.getTotalLength();
+            heartPath.style.strokeDasharray = length;
+            heartPath.style.strokeDashoffset = length;
+
+            // Draw heart smoothly
+            heartPath.animate(
+                [{ strokeDashoffset: length }, { strokeDashoffset: 0 }],
+                { duration: 6200, easing: "ease-in-out", fill: "forwards" }
+            );
+
+            // Spiral follower along path
+            let start = null;
+            follower.style.opacity = "1";
+
+            const bounds = heartWrap.getBoundingClientRect();
+            const svg = heartWrap.querySelector("svg");
+            const svgRect = svg.getBoundingClientRect();
+
+            // Map SVG point to screen coordinates inside heartWrap
+            function svgPointToWrap(px, py) {
+                const x = ((px / 300) * svgRect.width) + (svgRect.left - bounds.left);
+                const y = ((py / 300) * svgRect.height) + (svgRect.top - bounds.top);
+                return { x, y };
+            }
+
+            function tick(ts) {
+                if (!start) start = ts;
+                const t = (ts - start) / 6500; // ~ same as draw duration
+                const clamped = Math.min(1, Math.max(0, t));
+                const dist = clamped * length;
+
+                const pt = heartPath.getPointAtLength(dist);
+                const pos = svgPointToWrap(pt.x, pt.y);
+
+                // Spiral-ish offset around the path point
+                // radius decreases slightly for a subtle "latching" feel
+                const spin = ts * 0.005; // slow spin
+                const radius = 10 + (1 - clamped) * 8;
+                const ox = Math.cos(spin) * radius;
+                const oy = Math.sin(spin) * radius;
+
+                follower.style.left = (pos.x + ox) + "px";
+                follower.style.top = (pos.y + oy) + "px";
+
+                if (clamped < 1) requestAnimationFrame(tick);
+                else follower.style.opacity = "0.0"; // finish clean
+            }
+            requestAnimationFrame(tick);
+        }
+
+        // Run once after layout
+        window.addEventListener("load", setupHeartAnimation, { once: true });
+
+        // ---------- Page 1 -> Page 2 ----------
+        document.getElementById("btnCelebrate").addEventListener("click", () => {
+            gotoPage(2);
+            // Focus input for nice UX
+            setTimeout(() => document.getElementById("ageInput").focus(), 250);
+        });
+
+        // ---------- Page 2 Logic ----------
+        const allowedAges = new Set([23, 24, 25]);
+        const ageInput = document.getElementById("ageInput");
+        const ageHint = document.getElementById("ageHint");
+        const moodBlock = document.getElementById("moodBlock");
+        const moodHint = document.getElementById("moodHint");
+
+        function resetMoodUI() {
+            moodHint.textContent = "";
+            moodBlock.classList.add("hidden");
+        }
+
+        ageInput.addEventListener("input", () => {
+            const val = Number(ageInput.value);
+            ageHint.textContent = "";
+            resetMoodUI();
+
+            if (!ageInput.value) return;
+
+            if (!allowedAges.has(val)) {
+                ageHint.textContent = "بلا بياخة";
+                return;
+            }
+
+            ageHint.textContent = `صار عمرك ${val} سنة 🎂`;
+            moodBlock.classList.remove("hidden");
+        });
+
+        document.getElementById("btnNo").addEventListener("click", () => {
+            moodHint.textContent = "مش عكيفك بدك تروق";
+        });
+
+        document.getElementById("btnYes").addEventListener("click", () => {
+            gotoPage(3);
+        });
+
+        // ---------- Page 3 -> 4 ----------
+        document.getElementById("btnCakeGo").addEventListener("click", () => gotoPage(4));
+
+        // ---------- Page 4 Candle Clicks ----------
+        const btnBlow = document.getElementById("btnBlow");
+        const btnCut = document.getElementById("btnCut");
+        const blowCountText = document.getElementById("blowCountText");
+        const candleOn = document.getElementById("candleOn");
+        const candleOff = document.getElementById("candleOff");
+        const phP4 = document.getElementById("phP4");
+
+        let blows = 0;
+        const MAX_BLOWS = 50;
+
+        function showCandle(which) {
+            // if you set src later, these will show.
+            const onReady = Boolean(candleOn.src);
+            const offReady = Boolean(candleOff.src);
+
+            // placeholder logic
+            if (!onReady && !offReady) {
+                phP4.style.display = "";
+                candleOn.style.display = "none";
+                candleOff.style.display = "none";
+                return;
+            }
+
+            phP4.style.display = "none";
+            candleOn.style.display = (which === "on" && onReady) ? "block" : "none";
+            candleOff.style.display = (which === "off" && offReady) ? "block" : "none";
+        }
+
+        // Initial state
+        showCandle("on");
+
+        btnBlow.addEventListener("click", () => {
+            if (blows >= MAX_BLOWS) return;
+
+            blows += 1;
+            blowCountText.textContent = `${blows} / ${MAX_BLOWS}`;
+
+            // tiny feedback (soft)
+            btnBlow.style.transform = "translateY(0) scale(0.99)";
+            setTimeout(() => btnBlow.style.transform = "", 80);
+
+            if (blows >= MAX_BLOWS) {
+                showCandle("off");
+                btnBlow.disabled = true;
+                btnBlow.style.opacity = ".65";
+                btnCut.classList.remove("hidden");
+            }
+        });
+
+        btnCut.addEventListener("click", () => gotoPage(5));
+
+        // ---------- Page 5 -> 6 ----------
+        document.getElementById("btnHappy").addEventListener("click", () => gotoPage(6));
+
+        // ---------- Page 6 -> 7 ----------
+        document.getElementById("btnLast").addEventListener("click", () => {
+            gotoPage(7);
+            // Autoplay if you want (some browsers block without user gesture)
+            const v = document.getElementById("finalVideo");
+            if (v && v.src) v.play().catch(() => { });
+        });
+
+        // ---------- Media placeholders: auto-hide placeholder when src is set ----------
+        function bindPlaceholder(imgId, phId) {
+            const img = document.getElementById(imgId);
+            const ph = document.getElementById(phId);
+            if (!img || !ph) return;
+
+            const refresh = () => {
+                const hasSrc = Boolean(img.getAttribute("src"));
+                img.style.display = hasSrc ? "block" : "none";
+                ph.style.display = hasSrc ? "none" : "";
+            };
+            refresh();
+            // If you set src later via JS, call refresh manually or reload.
+            img.addEventListener("load", refresh);
+            img.addEventListener("error", refresh);
+        }
+
+        bindPlaceholder("imgP3", "phP3");
+        bindPlaceholder("imgP5", "phP5");
+        bindPlaceholder("imgP6", "phP6");
+
+        // Video placeholder
+        const finalVideo = document.getElementById("finalVideo");
+        const phP7 = document.getElementById("phP7");
+        function refreshVideo() {
+            const hasSrc = Boolean(finalVideo.getAttribute("src"));
+            finalVideo.style.display = hasSrc ? "block" : "none";
+            phP7.style.display = hasSrc ? "none" : "";
+        }
+        refreshVideo();
+        finalVideo.addEventListener("loadeddata", refreshVideo);
+        finalVideo.addEventListener("error", refreshVideo);
+
+        // Candle images placeholder refresh on load
+        candleOn.addEventListener("load", () => showCandle(blows >= MAX_BLOWS ? "off" : "on"));
+        candleOff.addEventListener("load", () => showCandle(blows >= MAX_BLOWS ? "off" : "on"));
+    </script>
+
+    <!--
+    HOW TO PLUG YOUR MEDIA (just set src):
+    1) Page 3 image:
+       document.getElementById('imgP3').src = 'your-image.jpg';
+
+    2) Page 4 candle images:
+       document.getElementById('candleOn').src  = 'candle-on.jpg';
+       document.getElementById('candleOff').src = 'candle-off.jpg';
+
+    3) Page 5:
+       document.getElementById('imgP5').src = 'two-slices.jpg';
+
+    4) Page 6:
+       document.getElementById('imgP6').src = 'another.jpg';
+
+    5) Final video:
+       document.getElementById('finalVideo').src = 'final.mp4';
+  -->
+</body>
+
+</html>
